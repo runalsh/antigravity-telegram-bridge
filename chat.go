@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -124,14 +125,16 @@ func (b *Bridge) sendViaHub(chat int64, cs *ChatState, text string) {
 func (b *Bridge) say(chat int64, format string, v ...any) {
 	txt := HTMLEscape(fmt.Sprintf(format, v...))
 	if _, err := b.tg.Send(chat, txt, "HTML"); err != nil {
-		logf("send to %d: %v", chat, err)
+		_, file, line, _ := runtime.Caller(1)
+		logf("send to %d (%s:%d, text=%q): %v", chat, file, line, truncate(txt, 60), err)
 	}
 }
 
 // sayRaw sends text that is already HTML-safe.
 func (b *Bridge) sayRaw(chat int64, html string) {
 	if err := b.tg.SendChunked(chat, html, "HTML"); err != nil {
-		logf("send to %d: %v", chat, err)
+		_, file, line, _ := runtime.Caller(1)
+		logf("send to %d (%s:%d, html=%q): %v", chat, file, line, truncate(html, 60), err)
 	}
 }
 
@@ -240,6 +243,10 @@ func (b *Bridge) handleCallback(ctx context.Context, cb TgCallbackQuery) {
 	chat := cb.Message.Chat.ID
 	if chat == 0 {
 		chat = b.cfg.DefaultChat
+	}
+	if !b.cfg.allowed(chat) || !b.cfg.allowedUser(cb.From.ID) {
+		logf("ignoring callback from unauthorized user %d in chat %d", cb.From.ID, chat)
+		return
 	}
 	logf("handleCallback: data=%q chat=%d", data, chat)
 

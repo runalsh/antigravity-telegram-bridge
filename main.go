@@ -190,12 +190,18 @@ func (b *Bridge) pollLoop(ctx context.Context) {
 		}
 		backoff = time.Second
 		for _, up := range ups {
-			if up.UpdateID >= b.st.UpdateOK {
-				b.st.UpdateOK = up.UpdateID + 1
-			}
+			b.st.UpdateOK = up.UpdateID + 1
 
 			// Handle inline keyboard button clicks
 			if up.CallbackQuery.ID != "" {
+				cbChat := up.CallbackQuery.Message.Chat.ID
+				if cbChat == 0 {
+					cbChat = b.cfg.DefaultChat
+				}
+				if !b.cfg.allowed(cbChat) || !b.cfg.allowedUser(up.CallbackQuery.From.ID) {
+					logf("dropped callback from unauthorized user %d in chat %d", up.CallbackQuery.From.ID, cbChat)
+					continue
+				}
 				go b.handleCallback(ctx, up.CallbackQuery)
 				continue
 			}
@@ -217,6 +223,10 @@ func (b *Bridge) pollLoop(ctx context.Context) {
 			}
 			if !b.cfg.allowed(chat) {
 				logf("dropped message from unauthorized chat %d (text: %s)", chat, truncate(text, 60))
+				continue
+			}
+			if !b.cfg.allowedUser(msg.From.ID) {
+				logf("dropped message from unauthorized user %d in chat %d (text: %s)", msg.From.ID, chat, truncate(text, 60))
 				continue
 			}
 			go b.handle(ctx, chat, text)

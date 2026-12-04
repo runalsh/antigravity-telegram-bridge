@@ -108,3 +108,18 @@ func TestConfigEnvOverrides(t *testing.T) {
 		t.Errorf("expected APIBase 'https://proxy.example.com', got %s", cfg.APIBase)
 	}
 }
+
+func TestAllowedUsers(t *testing.T) {
+	cfg := &Config{}
+	if !cfg.allowedUser(12345) {
+		t.Errorf("empty allowed_users should allow all users")
+	}
+
+	cfg.AllowedUsers = []int64{111, 222}
+	if !cfg.allowedUser(111) || !cfg.allowedUser(222) {
+		t.Errorf("expected users 111 and 222 to be allowed")
+	}
+	if cfg.allowedUser(333) || cfg.allowedUser(0) {
+		t.Errorf("unexpected user allowed")
+	}
+}

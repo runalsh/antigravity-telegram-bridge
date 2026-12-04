@@ -12,6 +12,7 @@ type Config struct {
 	BotToken     string  `json:"bot_token"`
 	APIBase      string  `json:"api_base"`
 	AllowedChats []int64 `json:"allowed_chats"`
+	AllowedUsers []int64 `json:"allowed_users"`
 	DefaultChat  int64   `json:"default_chat"`
 
 	AgyBin     string `json:"agy_bin"`
@@ -115,6 +116,18 @@ func loadConfig(path string) (*Config, error) {
 func (c *Config) allowed(chat int64) bool {
 	for _, id := range c.AllowedChats {
 		if id == chat {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Config) allowedUser(userID int64) bool {
+	if len(c.AllowedUsers) == 0 {
+		return true
+	}
+	for _, id := range c.AllowedUsers {
+		if id == userID {
 			return true
 		}
 	}

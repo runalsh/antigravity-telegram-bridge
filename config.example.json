@@ -2,6 +2,7 @@
   "bot_token": "YOUR_TELEGRAM_BOT_TOKEN",
   "api_base": "https://api.telegram.org",
   "allowed_chats": [123456789],
+  "allowed_users": [123456789],
   "default_chat": 123456789,
   "workdir": "/root",
   "mode": "plan",

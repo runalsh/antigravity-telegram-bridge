@@ -27,6 +27,7 @@ type TgChat struct {
 
 type TgMessage struct {
 	MessageID int64  `json:"message_id"`
+	From      TgChat `json:"from"`
 	Text      string `json:"text"`
 	Caption   string `json:"caption"`
 	Chat      TgChat `json:"chat"`
